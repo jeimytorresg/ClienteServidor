@@ -1,0 +1,7 @@
+FROM php:8.2-cli
+RUN apt-get update && apt-get install -y --no-install-recommends postgresql libpq-dev gosu \
+ && docker-php-ext-install pdo_pgsql && rm -rf /var/lib/apt/lists/*
+COPY entry.sh /entry.sh
+RUN chmod +x /entry.sh
+WORKDIR /app
+CMD ["/entry.sh"]
