@@ -49,6 +49,18 @@ CREATE TABLE IF NOT EXISTS payments (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Tabla de Casilleros
+CREATE TABLE IF NOT EXISTS lockers (
+    id SERIAL PRIMARY KEY,
+    number VARCHAR(20) NOT NULL UNIQUE,
+    location VARCHAR(100),
+    status VARCHAR(20) NOT NULL DEFAULT 'available' CHECK (status IN ('available', 'assigned', 'maintenance')),
+    member_id INTEGER UNIQUE REFERENCES members(id) ON DELETE SET NULL,
+    assigned_date DATE,
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Insertar datos de ejemplo para tipos de membresía
 INSERT INTO membership_types (name, price, duration_days, description) VALUES
     ('Mensual', 50.00, 30, 'Membresía mensual estándar'),
@@ -62,6 +74,13 @@ INSERT INTO members (name, email, phone, registration_date) VALUES
     ('María García', 'maria.garcia@email.com', '0987654322', '2024-02-20'),
     ('Carlos López', 'carlos.lopez@email.com', '0987654323', '2024-03-10')
 ON CONFLICT (email) DO NOTHING;
+
+INSERT INTO lockers (number, location, status) VALUES
+    ('A-01', 'Vestidor hombres', 'available'),
+    ('A-02', 'Vestidor hombres', 'available'),
+    ('B-01', 'Vestidor mujeres', 'available'),
+    ('B-02', 'Vestidor mujeres', 'maintenance')
+ON CONFLICT (number) DO NOTHING;
 
 INSERT INTO classes (name, instructor, schedule_time, schedule_days, capacity, description) VALUES
     ('Yoga Matutino', 'Ana Martínez', '08:00:00', 'Lunes, Miércoles, Viernes', 20, 'Clase de yoga para principiantes'),
