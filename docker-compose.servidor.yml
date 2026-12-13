@@ -1,0 +1,9 @@
+# NODO SERVIDOR (PHP + PostgreSQL) abierto a la red local.
+# Uso (en la PC servidor): docker compose -f docker-compose.servidor.yml up -d --build
+# Puerto expuesto: 8000 (abrir en el firewall de Windows)
+name: gym-servidor
+services:
+  servidor:
+    build: { context: ./docker, dockerfile: Dockerfile.servidor }
+    volumes: ["./:/app:ro"]
+    ports: ["8000:8000"]

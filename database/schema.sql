@@ -49,6 +49,30 @@ CREATE TABLE IF NOT EXISTS payments (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Tabla de Rutinas de ejercicios
+CREATE TABLE IF NOT EXISTS routines (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL UNIQUE,
+    description TEXT,
+    level VARCHAR(20) NOT NULL DEFAULT 'beginner' CHECK (level IN ('beginner', 'intermediate', 'advanced')),
+    goal VARCHAR(100),
+    member_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabla de Ejercicios de cada rutina
+CREATE TABLE IF NOT EXISTS routine_exercises (
+    id SERIAL PRIMARY KEY,
+    routine_id INTEGER NOT NULL REFERENCES routines(id) ON DELETE CASCADE,
+    exercise_name VARCHAR(100) NOT NULL,
+    day_of_week VARCHAR(10) NOT NULL CHECK (day_of_week IN ('Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo')),
+    sets INTEGER NOT NULL CHECK (sets BETWEEN 1 AND 20),
+    reps INTEGER NOT NULL CHECK (reps BETWEEN 1 AND 100),
+    rest_seconds INTEGER NOT NULL DEFAULT 60 CHECK (rest_seconds BETWEEN 0 AND 600),
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Insertar datos de ejemplo para tipos de membresía
 INSERT INTO membership_types (name, price, duration_days, description) VALUES
     ('Mensual', 50.00, 30, 'Membresía mensual estándar'),
@@ -62,6 +86,21 @@ INSERT INTO members (name, email, phone, registration_date) VALUES
     ('María García', 'maria.garcia@email.com', '0987654322', '2024-02-20'),
     ('Carlos López', 'carlos.lopez@email.com', '0987654323', '2024-03-10')
 ON CONFLICT (email) DO NOTHING;
+
+INSERT INTO routines (name, description, level, goal) VALUES
+    ('Fullbody Principiante', 'Rutina de cuerpo completo para iniciar', 'beginner', 'Acondicionamiento general'),
+    ('Hipertrofia Pecho y Espalda', 'Rutina de volumen para tren superior', 'intermediate', 'Ganar masa muscular')
+ON CONFLICT (name) DO NOTHING;
+
+INSERT INTO routine_exercises (routine_id, exercise_name, day_of_week, sets, reps, rest_seconds)
+SELECT r.id, e.exercise_name, e.day_of_week, e.sets, e.reps, e.rest_seconds
+FROM routines r
+JOIN (VALUES
+    ('Fullbody Principiante', 'Sentadilla', 'Lunes', 3, 12, 60),
+    ('Fullbody Principiante', 'Press de banca', 'Miércoles', 3, 10, 90),
+    ('Hipertrofia Pecho y Espalda', 'Dominadas', 'Martes', 4, 8, 90)
+) AS e(routine_name, exercise_name, day_of_week, sets, reps, rest_seconds) ON e.routine_name = r.name
+WHERE NOT EXISTS (SELECT 1 FROM routine_exercises x WHERE x.routine_id = r.id);
 
 INSERT INTO classes (name, instructor, schedule_time, schedule_days, capacity, description) VALUES
     ('Yoga Matutino', 'Ana Martínez', '08:00:00', 'Lunes, Miércoles, Viernes', 20, 'Clase de yoga para principiantes'),

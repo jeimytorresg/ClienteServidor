@@ -1,0 +1,13 @@
+# NODO CLIENTE (nginx) que reenvia las peticiones al nodo servidor.
+# Uso (en la PC cliente):
+#   PowerShell:  $env:SERVIDOR_IP="192.168.1.15"; docker compose -f docker-compose.cliente.yml up -d
+#   Bash:        SERVIDOR_IP=192.168.1.15 docker compose -f docker-compose.cliente.yml up -d
+# Luego abrir http://localhost:${CLIENTE_PORT:-80}
+name: gym-cliente
+services:
+  cliente:
+    image: nginx:alpine
+    environment:
+      SERVIDOR_IP: ${SERVIDOR_IP:?Define SERVIDOR_IP con la IP del nodo servidor}
+    volumes: ["./docker/nginx-remoto.conf.template:/etc/nginx/templates/default.conf.template:ro"]
+    ports: ["${CLIENTE_PORT:-80}:80"]

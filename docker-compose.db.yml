@@ -1,0 +1,14 @@
+# Solo PostgreSQL en Docker, para usar con PHP instalado en Windows.
+# Uso: docker compose -f docker-compose.db.yml up -d
+# Luego, dentro de public/ (PowerShell):  $env:DB_PORT="5433"; php -S 0.0.0.0:8000
+# Crea la base gimnasio_db y el usuario xavicrip (los que usa config/database.php).
+name: gym-db
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: xavicrip
+      POSTGRES_DB: gimnasio_db
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports: ["127.0.0.1:5433:5432"]
+    volumes: ["./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro"]
